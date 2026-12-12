@@ -422,8 +422,8 @@ main section[id] {
   inset: 0;
   z-index: -2;
   background:
-    radial-gradient(38rem 28rem at 82% 22%, color-mix(in srgb, var(--color-primary) 26%, transparent), transparent 70%),
-    radial-gradient(30rem 24rem at 8% 92%, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 70%);
+    radial-gradient(38rem 28rem at 82% 22%, color-mix(in srgb, var(--color-primary) 15%, transparent), transparent 70%),
+    radial-gradient(30rem 24rem at 8% 92%, color-mix(in srgb, var(--color-accent) 8%, transparent), transparent 70%);
 }
 
 /* Faint dot grid that fades out toward the edges */
@@ -2056,4 +2056,141 @@ button.certificate-preview:focus-visible {
   border: 3px solid var(--color-border);
   border-radius: 50%;
   margin-bottom: var(--space-4);
+}
+
+/* ========================================
+   EXTRA ANIMATIONS
+   All are switched off for visitors who ask their device
+   for reduced motion.
+======================================== */
+
+/* 1. Gold reading-progress bar along the top edge */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 200;
+  width: 100%;
+  height: 3px;
+  background: var(--color-gold);
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+/* 2. Slow drifting glow behind the first screen */
+@keyframes glow-drift {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(-4%, 3%) scale(1.08); }
+}
+
+.hero::before {
+  inset: -10%;
+  animation: glow-drift 16s ease-in-out infinite alternate;
+}
+
+/* 3. Code card gently floats; a cursor blinks after the code */
+@keyframes card-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -10px; }
+}
+
+@keyframes caret-blink {
+  0%, 45% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.hero-visual .code-card {
+  animation: card-float 6s ease-in-out 1.6s infinite;
+}
+
+.code-card__body code::after {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 1.1em;
+  margin-left: 0.25em;
+  vertical-align: -0.2em;
+  background: var(--color-gold);
+  animation: caret-blink 1.1s steps(1) infinite;
+}
+
+/* 4. Light sweep across gold buttons on hover */
+.button {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.button:not(.button--secondary)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 45%) 50%, transparent 70%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+.button:not(.button--secondary):hover::after {
+  transform: translateX(120%);
+  transition: transform 0.7s ease;
+}
+
+/* 5. Sections rise into view as you scroll (js/app.js tags them) */
+.reveal-ready [data-reveal="up"] { transform: translateY(40px); }
+.reveal-ready [data-reveal="zoom"] { transform: scale(0.92); }
+
+/* 6. Skill tags pop in one by one when their card arrives */
+@keyframes tag-pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+
+.skill-card.is-visible .skill-tags span {
+  animation: tag-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.skill-card.is-visible .skill-tags span:nth-child(1) { animation-delay: 0.35s; }
+.skill-card.is-visible .skill-tags span:nth-child(2) { animation-delay: 0.45s; }
+.skill-card.is-visible .skill-tags span:nth-child(3) { animation-delay: 0.55s; }
+.skill-card.is-visible .skill-tags span:nth-child(4) { animation-delay: 0.65s; }
+.skill-card.is-visible .skill-tags span:nth-child(5) { animation-delay: 0.75s; }
+
+/* 7. Gold line grows under each section title */
+.reveal-ready h2[data-reveal] {
+  position: relative;
+}
+
+h2.title-line::after {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 3px;
+  margin-top: 0.6rem;
+  border-radius: 3px;
+  background: var(--color-gold);
+  transform-origin: left center;
+}
+
+.reveal-ready h2.title-line[data-reveal]::after {
+  transform: scaleX(0);
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.3s;
+}
+
+.reveal-ready h2.title-line[data-reveal].is-visible::after {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress { display: none; }
+
+  .hero::before,
+  .hero-visual .code-card,
+  .code-card__body code::after,
+  .skill-card.is-visible .skill-tags span {
+    animation: none;
+  }
+
+  .button:not(.button--secondary)::after { display: none; }
 }

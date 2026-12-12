@@ -1,23 +1,23 @@
-/* Design tokens — "Navy & Gold" theme
-   Classic, professional: deep navy with warm gold accents.
+/* Design tokens — "Monochrome & Gold" theme (dark) + "Navy & Gold" (light)
+   Dark: editorial charcoal and white with a single gold accent.
    The page follows the visitor's device (light or dark) unless they
    pick a theme with the sun/moon button (see js/theme-init.js). */
 
-/* Dark version: deep navy page, gold highlights */
+/* Dark version: charcoal page, white headings, gold accent */
 :root {
   color-scheme: dark;
 
   /* Core colours */
-  --color-bg: #0a1324;             /* deep navy */
-  --color-surface: #0f1b31;        /* cards and alternating sections */
-  --color-surface-raised: #16253f; /* hover areas, tags */
-  --color-text: #f1f3f8;
-  --color-text-muted: #a2acc0;
-  --color-border: #24344f;
+  --color-bg: #1a1a1a;             /* obsidian charcoal */
+  --color-surface: #212121;        /* alternating sections */
+  --color-surface-raised: #2b2b2b; /* cards on sections, tags */
+  --color-text: #ffffff;           /* pure white headings */
+  --color-text-muted: #a3a3a3;     /* readable grey for body text */
+  --color-border: #333333;         /* hairline dividers */
   --color-primary: #d4a63c;        /* gold */
   --color-primary-hover: #e3ba5c;
-  --color-on-primary: #0a1324;     /* navy text on gold buttons */
-  --color-accent: #e6c983;         /* champagne gold */
+  --color-on-primary: #1a1a1a;     /* charcoal text on gold buttons */
+  --color-accent: #d4a63c;         /* gold labels */
   --color-gold: #d4a63c;           /* timeline line and dots */
   --color-focus: #f0d58f;
   --color-success: #4cc38a;
@@ -48,7 +48,7 @@
   --radius-md: 0.75rem;
   --radius-lg: 1rem;
   --radius-pill: 999px;
-  --shadow-card: 0 0.75rem 2rem rgb(0 0 0 / 22%);
+  --shadow-card: 0 0.75rem 2rem rgb(0 0 0 / 35%);
   --transition-fast: 0.3s ease;
 }
 

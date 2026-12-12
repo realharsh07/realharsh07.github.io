@@ -10,8 +10,67 @@ document.addEventListener("DOMContentLoaded", function () {
   setupMobileMenu();
   setupActiveNavigation();
   setupEducationTimeline();
+  setupAutoReveal();
   setupScrollReveal();
+  setupScrollProgress();
 });
+
+/**
+ * Marks section titles and cards so they rise into view on scroll.
+ * (Education cards are left alone: the timeline animates them.)
+ */
+function setupAutoReveal() {
+  const headerParts = document.querySelectorAll(
+    "main section:not(#hero):not(#about) [class$='-header'] > *"
+  );
+  headerParts.forEach(function (el) {
+    el.setAttribute("data-reveal", "up");
+    if (el.tagName === "H2") {
+      el.classList.add("title-line");
+    }
+  });
+
+  const aboutTitle = document.querySelector("#about h2");
+  if (aboutTitle) {
+    aboutTitle.classList.add("title-line");
+  }
+
+  document.querySelectorAll(".skill-card, .project-card, .resume-card")
+    .forEach(function (el) { el.setAttribute("data-reveal", "up"); });
+
+  document.querySelectorAll(".certificate-card, .contact-links > *")
+    .forEach(function (el) { el.setAttribute("data-reveal", "zoom"); });
+}
+
+/** Thin gold bar at the top that fills as you scroll down the page. */
+function setupScrollProgress() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !document.getElementById("hero")) {
+    return; // also skipped on the dashboard page
+  }
+
+  const bar = document.createElement("div");
+  bar.className = "scroll-progress";
+  bar.setAttribute("aria-hidden", "true");
+  document.body.prepend(bar);
+
+  let ticking = false;
+  function update() {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
+    bar.style.transform = "scaleX(" + progress + ")";
+    ticking = false;
+  }
+
+  window.addEventListener("scroll", function () {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(update);
+    }
+  }, { passive: true });
+  window.addEventListener("resize", update);
+  update();
+}
 
 /**
  * Slide-in on scroll: elements marked data-reveal="left" or "right"
