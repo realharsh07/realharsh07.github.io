@@ -1,0 +1,386 @@
+/* Phase 3 — Admin dashboard visual foundation
+   Authentication and admin behavior are implemented in later phases. */
+
+.admin-page {
+  min-height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.admin-container {
+  width: min(100% - 2rem, 64rem);
+  margin-inline: auto;
+  padding-block: var(--space-6);
+}
+
+.admin-panel {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-5);
+}
+
+.admin-panel + .admin-panel {
+  margin-top: var(--space-5);
+}
+
+.admin-panel__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.admin-status {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  padding: 0.25rem 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.admin-status--live {
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+.admin-status--draft {
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+}
+
+.admin-status--cleanup {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.admin-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.admin-table th,
+.admin-table td {
+  border-bottom: 1px solid var(--color-border);
+  padding: 0.8rem 1rem;
+  vertical-align: top;
+}
+
+.admin-table th {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.admin-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-topbar,
+.admin-topbar__actions,
+.admin-welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.admin-topbar {
+  margin-bottom: var(--space-5);
+}
+
+.admin-topbar h1,
+.admin-panel h2,
+.admin-table-card h3 {
+  margin: 0;
+}
+
+.admin-eyebrow {
+  margin: 0 0 var(--space-2);
+  color: var(--color-accent);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.admin-muted,
+.admin-note {
+  color: var(--color-text-muted);
+}
+
+.admin-message {
+  min-height: 1.5rem;
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-muted);
+}
+
+.admin-message--error { color: var(--color-danger); }
+.admin-message--success { color: var(--color-success); }
+
+.admin-login {
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+.admin-form {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.admin-form label {
+  font-weight: 700;
+}
+
+.admin-form input {
+  width: 100%;
+  min-height: 2.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0.65rem 0.8rem;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.admin-form input:focus-visible,
+.admin-records:focus-visible,
+.admin-page button:focus-visible,
+.admin-page a:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.admin-form button {
+  justify-self: start;
+  margin-top: var(--space-2);
+}
+
+.admin-table-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--space-3);
+}
+
+.admin-table-card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  padding: var(--space-4);
+}
+
+.admin-table-card__count {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.admin-table-card .button {
+  justify-self: start;
+}
+
+.admin-records {
+  max-height: 34rem;
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  padding: var(--space-4);
+  color: var(--color-text);
+  font: 0.85rem/1.55 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.admin-footer {
+  margin-top: var(--space-5);
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.admin-manager-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.admin-record-list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.admin-record-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  padding: var(--space-4);
+}
+
+.admin-record-card h3,
+.admin-record-card p {
+  margin: 0;
+}
+
+.admin-empty-state {
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  margin: 0;
+  padding: var(--space-5);
+  color: var(--color-text-muted);
+}
+
+.admin-record-form {
+  margin-top: var(--space-5);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-5);
+}
+
+.admin-form-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.admin-form-field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.admin-form-field:has(textarea),
+.admin-upload-field {
+  grid-column: 1 / -1;
+}
+
+.admin-form-field input:not([type="checkbox"]),
+.admin-form-field textarea {
+  width: 100%;
+  min-height: 2.65rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0.65rem 0.8rem;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.admin-form-field textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+.admin-form-field--check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.admin-form-field--check input {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.admin-upload-field .admin-note {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.admin-page button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.experience-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--space-4);
+}
+
+.experience-header {
+  margin-bottom: var(--space-5);
+}
+
+.experience-label {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.experience-description {
+  color: var(--color-text-muted);
+}
+
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.project-card > img,
+.achievement-card > img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+}
+
+.admin-page [hidden],
+.experience[hidden],
+.main-navigation [hidden] {
+  display: none !important;
+}
+
+@media (max-width: 767px) {
+  .admin-container {
+    width: min(100% - 1.25rem, 64rem);
+    padding-block: var(--space-4);
+  }
+
+  .admin-panel {
+    padding: var(--space-4);
+  }
+
+  .admin-topbar,
+  .admin-welcome {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-topbar__actions {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .admin-form-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-form-field:has(textarea),
+  .admin-upload-field {
+    grid-column: auto;
+  }
+
+  .admin-record-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Private portfolio administration dashboard.">
+  <title>Admin Dashboard | Harshith Hari</title>
+
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/admin.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/admin.js" defer></script>
+</head>
+<body class="admin-page">
+  <div class="admin-container">
+    <header class="admin-topbar">
+      <div>
+        <p class="admin-eyebrow">PORTFOLIO CONTROL</p>
+        <h1>Admin Dashboard</h1>
+      </div>
+      <div class="admin-topbar__actions">
+        <a class="button button--secondary" href="index.html">View portfolio</a>
+        <button type="button" id="theme-toggle" class="icon-button theme-toggle" data-icon-only aria-label="Switch theme">
+          <svg class="theme-toggle__sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="4.5"/>
+            <path d="M12 2v2.5M12 19.5V22M4.22 4.22l1.77 1.77M18.01 18.01l1.77 1.77M2 12h2.5M19.5 12H22M4.22 19.78l1.77-1.77M18.01 5.99l1.77-1.77"/>
+          </svg>
+          <svg class="theme-toggle__moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <p id="admin-message" class="admin-message" role="status" aria-live="polite"></p>
+
+    <section id="config-panel" class="admin-panel" hidden>
+      <h2>Connect your portfolio database</h2>
+      <p>Supabase is not configured in this copy yet. Add your project URL and public publishable/anon key to <code>js/config.js</code> to enable sign-in.</p>
+      <p class="admin-note">Use only the public client key here. Never put a service-role key or password in website files.</p>
+    </section>
+
+    <section id="login-panel" class="admin-panel admin-login" hidden>
+      <div class="admin-panel__heading">
+        <div>
+          <p class="admin-eyebrow">PRIVATE AREA</p>
+          <h2>Sign in</h2>
+        </div>
+        <span class="admin-status">Secure session</span>
+      </div>
+      <p>Sign in with the owner account already set up in Supabase.</p>
+      <form id="login-form" class="admin-form">
+        <label for="login-email">Email</label>
+        <input id="login-email" name="email" type="email" autocomplete="username" required>
+        <label for="login-password">Password</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+        <button id="login-button" class="button" type="submit">Sign in</button>
+      </form>
+    </section>
+
+    <main id="dashboard" hidden>
+      <section class="admin-panel admin-welcome">
+        <div>
+          <p class="admin-eyebrow">SIGNED IN</p>
+          <h2>Manage your portfolio</h2>
+          <p id="account-email" class="admin-muted"></p>
+        </div>
+        <button id="sign-out-button" class="button button--secondary" type="button">Sign out</button>
+      </section>
+
+      <section id="overview-panel" class="admin-panel">
+        <div class="admin-panel__heading">
+          <div>
+            <h2>Portfolio sections</h2>
+            <p class="admin-muted">Choose a section to add, edit, or publish content. Published content appears on your portfolio site.</p>
+          </div>
+          <button id="refresh-button" class="button button--secondary" type="button">Refresh</button>
+        </div>
+        <div id="table-cards" class="admin-table-cards" aria-live="polite"></div>
+      </section>
+
+      <section id="manager-panel" class="admin-panel" hidden>
+        <div class="admin-panel__heading">
+          <div>
+            <p class="admin-eyebrow">CONTENT MANAGER</p>
+            <h2 id="manager-title">Records</h2>
+          </div>
+          <div class="admin-manager-actions">
+            <button id="back-button" class="button button--secondary" type="button">All sections</button>
+            <button id="add-record-button" class="button" type="button">Add item</button>
+          </div>
+        </div>
+        <p id="manager-help" class="admin-note"></p>
+        <div id="record-list" class="admin-record-list" aria-live="polite"></div>
+        <form id="record-form" class="admin-form admin-record-form" hidden>
+          <h3 id="form-title">Add item</h3>
+          <div id="form-fields" class="admin-form-fields"></div>
+          <div class="admin-manager-actions">
+            <button class="button" type="submit">Save</button>
+            <button id="cancel-form-button" class="button button--secondary" type="button">Cancel</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <footer class="admin-footer">
+      <p>Private dashboard · access is enforced by Supabase authentication and row-level security.</p>
+    </footer>
+  </div>
+</body>
+</html>
