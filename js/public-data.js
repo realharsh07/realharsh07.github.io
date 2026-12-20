@@ -80,32 +80,17 @@
     if (data.full_name) {
       const logo = $(".site-logo__name") || $(".site-logo");
       if (logo) logo.textContent = data.full_name;
-      const heading = $(".hero-content h1");
-      if (heading) {
-        const name = text("span", "", data.full_name);
-        heading.replaceChildren(document.createTextNode("Hi, I'm "), name);
+      const name = $(".hero-name");
+      if (name) {
+        name.textContent = data.full_name;
+        document.dispatchEvent(new CustomEvent("portfolio:name-updated"));
       }
       document.title = `${data.full_name} | Portfolio`;
     }
-    const tagline = $(".hero-content h2");
+    const tagline = $(".hero-copy h2");
     if (tagline && data.tagline) tagline.textContent = data.tagline;
     const bio = $(".hero-description");
     if (bio && data.hero_bio) bio.textContent = data.hero_bio;
-    if (data.avatar_url && safeHref(data.avatar_url)) {
-      const hero = $(".hero-content");
-      const heading = $(".hero-content h1");
-      if (hero && heading) {
-        let avatar = $(".hero-avatar", hero);
-        if (!avatar) {
-          avatar = document.createElement("img");
-          avatar.className = "hero-avatar";
-          avatar.loading = "lazy";
-          heading.before(avatar);
-        }
-        avatar.src = safeHref(data.avatar_url);
-        avatar.alt = data.full_name ? `${data.full_name} profile photo` : "Profile photo";
-      }
-    }
     if (data.email) {
       $$("a[href^='mailto:']").forEach((link) => {
         link.href = `mailto:${data.email}`;
@@ -121,6 +106,12 @@
     $$("p:not(.about-label)", container).forEach((paragraph) => paragraph.remove());
     items.forEach((item) => {
       String(item.content || "").split(/\n\s*\n/).filter(Boolean).forEach((paragraph) => {
+        if (/^\s*beyond technology/i.test(paragraph)) { // shown big on the right, not twice
+          const quote = $(".about-quote");
+          const [start, gold, end] = paragraph.trim().split(/(a good and happy human being)/i);
+          quote.replaceChildren(start, ...(gold ? [text("em", "", gold), end] : []));
+          return;
+        }
         container.append(text("p", "", paragraph));
       });
     });
@@ -170,6 +161,7 @@
       card.append(tags);
       grid.append(card);
     });
+    document.dispatchEvent(new CustomEvent("portfolio:skills-updated"));
   }
 
   async function applyProjects() {
@@ -312,10 +304,6 @@
       signedUrl("resumes", data.file_path, fileName)
     ]);
     if (!viewUrl) return; // keep the static fallback if the resume could not be signed
-    const heading = $(".resume-content h3", section);
-    if (heading) heading.textContent = data.file_name || "My Resume";
-    const description = $(".resume-content > p", section);
-    if (description) description.textContent = data.version_label || "My latest resume in PDF format.";
     $$(".resume-actions a", section).forEach((link) => {
       const isDownload = link.hasAttribute("download");
       link.href = isDownload ? (downloadUrl || viewUrl) : viewUrl;

@@ -8,7 +8,7 @@
 
 html {
   scroll-behavior: smooth;
-  font-size: 93.75%; /* 15px base: everything sized in rem shrinks a little */
+  font-size: 87.5%; /* 14px base: sizes in rem follow this */
 }
 
 body {
@@ -45,8 +45,16 @@ textarea {
   font: inherit;
 }
 
-button {
-  cursor: pointer;
+html {
+  cursor: var(--cursor);
+}
+
+a,
+button,
+select,
+summary,
+label {
+  cursor: var(--cursor-link);
 }
 
 a {

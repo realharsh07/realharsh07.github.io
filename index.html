@@ -16,10 +16,10 @@
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/code-hero.css">
 </head>
 
 <body>
-
   <!-- Website Header -->
   <header class="site-header">
     <div class="container header-container">
@@ -54,6 +54,9 @@
             <circle cx="12" cy="12" r="4.5"/>
             <path d="M12 2v2.5M12 19.5V22M4.22 4.22l1.77 1.77M18.01 18.01l1.77 1.77M2 12h2.5M19.5 12H22M4.22 19.78l1.77-1.77M18.01 5.99l1.77-1.77"/>
           </svg>
+          <svg class="theme-toggle__horns" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <image href="assets/cursors/loki-button.png" width="24" height="24"/>
+          </svg>
           <svg class="theme-toggle__moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/>
           </svg>
@@ -79,53 +82,27 @@
   <main id="home">
 <!-- Hero Section -->
 <section class="hero section" id="hero">
-  <div class="container hero-container">
-
-    <div class="hero-content">
-
-      <p class="hero-greeting">Hello, welcome to my portfolio</p>
-
-      <h1>Hi, I'm <span>Harshith Hari.</span></h1>
-
-      <h2>
+  <div class="code-back" aria-hidden="true">
+    <canvas></canvas>
+  </div>
+  <div class="container hero-stage">
+    <h1><span class="hero-name">Harshith Hari</span></h1>
+    <div class="hero-copy"><h2>
         <span class="hero-role">Integrated MCA Student</span><span class="hero-sep" aria-hidden="true">/</span>
         <span class="hero-role">AI Enthusiast</span><span class="hero-sep" aria-hidden="true">/</span>
         <span class="hero-role">Aspiring IT Professional</span>
-      </h2>
+      </h2></div>
 
-      <p class="hero-description">
-        Exploring Artificial Intelligence, AI prompting and programming
-        to turn ideas into possibilities.
-      </p>
-
-      <div class="hero-actions">
-        <a href="#projects" class="button">View My Projects</a>
-        <a href="#certificates" class="button button--secondary">Certificates</a>
-        <a href="#resume" class="button button--secondary">Resume</a>
+    <!-- Question box: questions and answers are in js/code-hero.js -->
+    <div class="ask" role="group" aria-label="Quick questions about Harshith" hidden>
+      <div class="ask__bar">
+        <span class="ask__q"></span>
+        <button class="ask__next" type="button" aria-label="Ask the next question"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
       </div>
-
+      <p class="ask__out" aria-hidden="true"></p>
+      <p class="visually-hidden ask__live" aria-live="polite"></p>
+      <div class="ask__questions"></div>
     </div>
-
-    <!-- Decorative code card (same facts as the About section) -->
-    <div class="hero-visual" aria-hidden="true">
-      <div class="code-card">
-        <div class="code-card__bar">
-          <span></span><span></span><span></span>
-          <p>about-me.py</p>
-        </div>
-<pre class="code-card__body"><code><span class="tok-key">harshith</span> = {
-  <span class="tok-str">"studying"</span>: <span class="tok-str">"Integrated MCA"</span>,
-  <span class="tok-str">"interests"</span>: [
-    <span class="tok-str">"Artificial Intelligence"</span>,
-    <span class="tok-str">"Prompt Engineering"</span>,
-    <span class="tok-str">"Programming"</span>,
-  ],
-  <span class="tok-str">"learning"</span>: [<span class="tok-str">"Python"</span>, <span class="tok-str">"C"</span>, <span class="tok-str">"HTML"</span>],
-  <span class="tok-str">"goal"</span>: <span class="tok-str">"Keep learning &amp; growing"</span>,
-}</code></pre>
-      </div>
-    </div>
-
   </div>
 </section>
 <!-- End Hero Section -->
@@ -152,11 +129,6 @@
         and technical skills.
       </p>
 
-      <p class="about-quote">
-        Beyond technology, I believe that being a good and happy human
-        being is just as important as professional success.
-      </p>
-
       <p>
         I consider myself a good listener, a creative thinker and a loving
         person. My goal is to keep learning, grow as a person and build a
@@ -165,44 +137,11 @@
 
     </div>
 
-    <ul class="about-highlights" aria-label="Quick facts about me">
-      <li class="about-highlight" data-reveal="right">
-        <span class="about-highlight__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" focusable="false"><path d="M2 9l10-5 10 5-10 5L2 9Z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5M22 9v6"/></svg>
-        </span>
-        <span>
-          <span class="about-highlight__label">Studying</span>
-          <span class="about-highlight__value">Integrated MCA</span>
-        </span>
-      </li>
-      <li class="about-highlight" data-reveal="right">
-        <span class="about-highlight__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" focusable="false"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3ZM18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z"/></svg>
-        </span>
-        <span>
-          <span class="about-highlight__label">Focus</span>
-          <span class="about-highlight__value">AI &amp; Prompt Engineering</span>
-        </span>
-      </li>
-      <li class="about-highlight" data-reveal="right">
-        <span class="about-highlight__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" focusable="false"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.2 3-5 6-5s5.4 1.8 6 5M16 5.2a3 3 0 0 1 0 5.6M17.5 14.7c1.9.6 3.1 2.2 3.5 4.8"/></svg>
-        </span>
-        <span>
-          <span class="about-highlight__label">Role</span>
-          <span class="about-highlight__value">Team Leader, I2U hackathon project</span>
-        </span>
-      </li>
-      <li class="about-highlight" data-reveal="right">
-        <span class="about-highlight__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" focusable="false"><path d="M12 20s-7.5-4.4-7.5-10A4.2 4.2 0 0 1 12 7.3 4.2 4.2 0 0 1 19.5 10C19.5 15.6 12 20 12 20Z"/></svg>
-        </span>
-        <span>
-          <span class="about-highlight__label">Values</span>
-          <span class="about-highlight__value">Creative thinker, good listener</span>
-        </span>
-      </li>
-    </ul>
+    <p class="about-quote" data-reveal="right">
+      Beyond technology, I believe that being
+      <em>a good and happy human being</em>
+      is just as important as professional success.
+    </p>
 
   </div>
 </section>
@@ -220,7 +159,7 @@
     <div class="education-list">
 
       <article class="education-card">
-        <p class="education-level">CURRENTLY PURSUING</p>
+        <p class="education-level">Currently pursuing</p>
         <h3>Integrated MCA</h3>
         <p class="education-institution">
           Amal Jyothi College of Engineering, Kanjirappally
@@ -228,7 +167,7 @@
       </article>
 
       <article class="education-card">
-        <p class="education-level">CLASSES 11–12</p>
+        <p class="education-level">Classes 11–12</p>
         <h3>Higher Secondary</h3>
         <p class="education-institution">
           SVRV NSS Higher Secondary School, Vazhoor
@@ -236,7 +175,7 @@
       </article>
 
       <article class="education-card">
-        <p class="education-level">CLASSES 8–10</p>
+        <p class="education-level">Classes 8–10</p>
         <h3>Secondary</h3>
         <p class="education-institution">
           S.R.V. N.S.S. Vocational Higher Secondary School,
@@ -245,7 +184,7 @@
       </article>
 
       <article class="education-card">
-        <p class="education-level">LKG–CLASS 7</p>
+        <p class="education-level">LKG–Class 7</p>
         <h3>Primary</h3>
         <p class="education-institution">
           Sree Neelakanda Vidya Peedam, Chirakkadavu
@@ -273,9 +212,8 @@
 
     <div class="skills-grid">
 
-      <article class="skill-card skill-card--wide skill-card--featured">
-        <h3><span class="skill-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3ZM18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z"/></svg></span>Artificial Intelligence</h3>
-        <span class="skill-count">4 skills</span>
+      <article class="skill-card">
+        <h3>Artificial Intelligence</h3>
         <div class="skill-tags">
           <span>Artificial Intelligence</span>
           <span>AI Prompting</span>
@@ -284,36 +222,35 @@
         </div>
       </article>
 
-      <article class="skill-card ">
-        <h3><span class="skill-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg></span>Programming Languages</h3>
-        <span class="skill-count">2 skills</span>
+      <article class="skill-card">
+        <h3>Programming Languages</h3>
         <div class="skill-tags">
           <span>C</span>
           <span>Python</span>
         </div>
       </article>
 
-      <article class="skill-card skill-card--wide">
-        <h3><span class="skill-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.5 17.3a1.8 1.8 0 0 0 2.6 2.6l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6Z"/></svg></span>Tools and Platforms</h3>
-        <span class="skill-count">3 skills</span>
+      <article class="skill-card">
+        <h3>Tools and Platforms</h3>
         <div class="skill-tags">
           <span>Visual Studio Code</span>
           <span>Git</span>
           <span>GitHub</span>
+          <span>Claude</span>
+          <span>ChatGPT</span>
+          <span>Obsidian</span>
         </div>
       </article>
 
-      <article class="skill-card ">
-        <h3><span class="skill-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg></span>Web Development</h3>
-        <span class="skill-count">1 skill</span>
+      <article class="skill-card">
+        <h3>Web Development</h3>
         <div class="skill-tags">
           <span>HTML</span>
         </div>
       </article>
 
-      <article class="skill-card skill-card--full">
-        <h3><span class="skill-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.2 3-5 6-5s5.4 1.8 6 5M16 5.2a3 3 0 0 1 0 5.6M17.5 14.7c1.9.6 3.1 2.2 3.5 4.8"/></svg></span>Personal and Professional Skills</h3>
-        <span class="skill-count">5 skills</span>
+      <article class="skill-card">
+        <h3>Personal and Professional Skills</h3>
         <div class="skill-tags">
           <span>Creative Thinking</span>
           <span>Active Listening</span>
@@ -486,51 +423,9 @@
 </section>
 <!-- End Achievements and Certificates Section -->
 
-<!-- Resume Section -->
-<section class="resume section" id="resume">
-  <div class="container">
-
-    <div class="resume-header">
-      <p class="resume-label">MY PROFILE</p>
-      <h2>My Resume</h2>
-      <p class="resume-description">
-        Explore my resume to learn more about my education,
-        skills and interests.
-      </p>
-    </div>
-
-    <div class="resume-card">
-
-      <div class="resume-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" focusable="false"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
-        <span>PDF</span>
-      </div>
-
-      <div class="resume-content">
-        <h3>Harshith Hari - Resume</h3>
-        <p>My latest resume in PDF format.</p>
-
-        <div class="resume-actions">
-          <a
-            href="assets/Resume/Harshith_Hari_Resume.pdf"
-            target="_blank"
-            rel="noopener"
-            class="button button--primary">
-            <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
-            View Resume
-          </a>
-        </div>
-      </div>
-
-    </div>
-
-  </div>
-</section>
-<!-- End Resume Section -->
-
-<!-- Contact Section -->
 <section class="contact section" id="contact">
-  <div class="container">
+  <div class="container contact-layout">
+    <div>
 
     <div class="contact-header">
       <p class="contact-label">LET'S CONNECT</p>
@@ -585,6 +480,30 @@
 
     </div>
 
+    </div>
+
+    <!-- Resume: the paper is a drawing, the link opens the real PDF -->
+    <div class="resume" id="resume" data-reveal="right">
+      <div class="resume-actions">
+        <a
+          class="resume-link"
+          href="assets/Resume/Harshith_Hari_Resume.pdf"
+          target="_blank"
+          rel="noopener">
+          <span class="resume-paper" aria-hidden="true">
+            <b>Harshith Hari</b><i></i>
+            <u></u><i></i><i></i><i></i>
+            <u></u><i></i><i></i>
+            <u></u><i></i><i></i>
+          </span>
+          <span class="button button--primary">
+            <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            View Resume
+          </span>
+        </a>
+      </div>
+    </div>
+
   </div>
 </section>
 <!-- End Contact Section -->
@@ -603,6 +522,8 @@
   <script src="js/config.js" defer></script>
   <script src="js/app.js" defer></script>
   <script src="js/gallery.js" defer></script>
+  <script src="js/skills.js" defer></script>
+  <script src="js/code-hero.js" defer></script>
   <script src="js/public-data.js" defer></script>
 
 </body>

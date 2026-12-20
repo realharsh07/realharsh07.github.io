@@ -1,33 +1,19 @@
-
 /**
- * Initializes the website theme before the page is displayed.
- * Uses the saved theme when available, otherwise follows
- * the visitor's system preference.
+ * Picks the theme before the page is displayed.
+ * Every new visit opens in the dark gold theme. A theme chosen with the
+ * button stays while this tab is open, also after a refresh.
  */
 (function () {
-  const STORAGE_KEY = "portfolio-theme";
-
-  let savedTheme = null;
+  let chosen = null;
 
   try {
-    savedTheme = localStorage.getItem(STORAGE_KEY);
+    chosen = sessionStorage.getItem("portfolio-theme");
   } catch (error) {
-    // Continue with the system preference if storage is unavailable.
+    // Storage unavailable: start in dark.
   }
 
-  const validTheme =
-    savedTheme === "dark" || savedTheme === "light";
-
-  const systemPrefersLight =
-    window.matchMedia &&
-    window.matchMedia("(prefers-color-scheme: light)").matches;
-
-  const theme = validTheme
-    ? savedTheme
-    : systemPrefersLight
-      ? "light"
-      : "dark";
+  const theme = ["dark", "light", "loki"].includes(chosen) ? chosen : "dark";
 
   document.documentElement.setAttribute("data-theme", theme);
-  document.documentElement.style.colorScheme = theme;
+  document.documentElement.style.colorScheme = theme === "light" ? "light" : "dark";
 })();

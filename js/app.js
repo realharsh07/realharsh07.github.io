@@ -35,7 +35,7 @@ function setupAutoReveal() {
     aboutTitle.classList.add("title-line");
   }
 
-  document.querySelectorAll(".skill-card, .project-card, .resume-card")
+  document.querySelectorAll(".skill-card, .project-card")
     .forEach(function (el) { el.setAttribute("data-reveal", "up"); });
 
   document.querySelectorAll(".certificate-card, .contact-links > *")
@@ -122,9 +122,8 @@ function setupScrollReveal() {
 }
 
 /**
- * Education path animation: when the section scrolls into view, a glowing dot
- * travels up the line from Primary (bottom) to Integrated MCA (top),
- * lighting up each school as it passes. Plays once.
+ * Education road: when the section scrolls into view the line draws itself from
+ * Integrated MCA to Primary, and each step comes in together with the line. Plays once.
  */
 function setupEducationTimeline() {
   const list = document.querySelector(".education-list");
@@ -144,81 +143,65 @@ function setupEducationTimeline() {
   list.classList.add("timeline-ready");
 
   let played = false;
+  let frameId = 0;
 
   function cards() {
     return Array.from(list.querySelectorAll(".education-card"));
   }
 
-  // Vertical centre of each card's dot, measured inside the list.
-  function dotCentre(card) {
-    const dotTop = parseFloat(getComputedStyle(card, "::before").top) || 0;
-    return card.offsetTop + dotTop + 6;
+  /** Draws the line up to `front` (0 to 1) and brings in the steps it has passed. */
+  function draw(front) {
+    const all = cards();
+    const row = all.length > 1 && all[0].offsetTop === all[1].offsetTop; // side by side?
+    const length = row ? list.clientWidth : list.clientHeight;
+    const at = front * length;
+
+    list.classList.toggle("timeline-row", row);
+    progress.style.clipPath = row
+      ? "inset(0 " + (100 - front * 100) + "% 0 0)"
+      : "inset(0 0 " + (100 - front * 100) + "% 0)";
+    traveler.style.left = (row ? at - 7 : 0) + "px";
+    traveler.style.top = (row ? all[0].offsetTop : at) + "px";
+
+    all.forEach(function (card) {
+      const start = row ? card.offsetLeft : card.offsetTop;
+      const size = row ? card.offsetWidth : card.offsetHeight;
+      const passed = Math.max(0, Math.min(1, (at - start) / (size * 0.85)));
+      card.style.setProperty("--p", passed.toFixed(3));
+      card.classList.toggle("is-reached", at > start);
+      card.classList.toggle("is-shown", passed === 1);
+    });
   }
 
-  function showFinished() {
-    const all = cards();
-    all.forEach(function (card) { card.classList.add("is-reached"); });
-    if (all.length) {
-      const top = parseFloat(getComputedStyle(list, "::before").top) || 0;
-      const lineBottom = parseFloat(getComputedStyle(list, "::before").bottom) || 0;
-      const bottom = list.clientHeight - lineBottom;
-      progress.style.top = top + "px";
-      progress.style.height = Math.max(0, bottom - top) + "px";
-    }
+  function finish() {
+    cancelAnimationFrame(frameId);
+    draw(1);
     traveler.classList.remove("is-moving");
   }
 
   function play() {
-    const all = cards();
-    if (all.length < 1) {
-      showFinished();
-      return;
-    }
-
-    const centres = all.map(dotCentre);
-    // Start at the very bottom end of the line, below Primary.
-    const lineBottom = parseFloat(getComputedStyle(list, "::before").bottom) || 0;
-    const start = list.clientHeight - lineBottom;
-    // Finish at the very top end of the line, above Integrated MCA.
-    const end = parseFloat(getComputedStyle(list, "::before").top) || 0;
-    const duration = 900 * all.length;         // about 0.9 s per step
+    const duration = 550 * cards().length;
     let startTime = null;
-
     traveler.classList.add("is-moving");
 
-    function ease(t) {
-      return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-    }
-
-    function frame(now) {
+    frameId = requestAnimationFrame(function frame(now) {
       if (startTime === null) {
         startTime = now;
       }
       const t = Math.min(1, (now - startTime) / duration);
-      const y = start + (end - start) * ease(t);
-
-      traveler.style.top = y + "px";
-      progress.style.top = y + "px";
-      progress.style.height = (start - y) + "px";
-
-      all.forEach(function (card, index) {
-        if (y <= centres[index] + 1) {
-          card.classList.add("is-reached");
-        }
-      });
-
-      if (t < 1) {
-        requestAnimationFrame(frame);
-      } else {
-        showFinished();
+      if (t === 1) {
+        finish();
+        return;
       }
-    }
-
-    requestAnimationFrame(frame);
+      draw(t * (1.25 - 0.25 * t)); // steady, easing off a little at the end
+      frameId = requestAnimationFrame(frame);
+    });
   }
 
+  draw(0);
+
   const observer = new IntersectionObserver(function (entries) {
-    if (!played && entries.some(function (entry) { return entry.isIntersecting; })) {
+    if (entries.some(function (entry) { return entry.isIntersecting; })) {
       played = true;
       observer.disconnect();
       play();
@@ -227,20 +210,19 @@ function setupEducationTimeline() {
 
   observer.observe(list);
 
-  // Keep the filled line in place if the window is resized after playing.
   window.addEventListener("resize", function () {
-    if (played && !traveler.classList.contains("is-moving")) {
-      showFinished();
+    if (!traveler.classList.contains("is-moving")) {
+      draw(played ? 1 : 0);
     }
   });
 
-  // If the education list is rebuilt from the dashboard data, show it finished.
+  // The steps were rebuilt from the dashboard data.
   document.addEventListener("portfolio:education-updated", function () {
-    if (!list.contains(progress)) {
-      list.append(progress, traveler);
-    }
+    list.append(progress, traveler);
     if (played) {
-      showFinished();
+      finish();
+    } else {
+      draw(0);
     }
   });
 }
@@ -248,6 +230,12 @@ function setupEducationTimeline() {
 function setupTheme() {
   const themeToggle = document.getElementById("theme-toggle");
   const STORAGE_KEY = "portfolio-theme";
+  const THEMES = ["dark", "light", "loki"]; // order the button steps through
+  const NAMES = { dark: "dark", light: "light", loki: "Loki green" };
+
+  function themeAfter(theme) {
+    return THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+  }
 
   if (!themeToggle) {
     return;
@@ -257,8 +245,7 @@ function setupTheme() {
   const iconOnly = themeToggle.hasAttribute("data-icon-only");
 
   function updateThemeButton(theme) {
-    const nextTheme = theme === "dark" ? "light" : "dark";
-    const label = `Switch to ${nextTheme} theme`;
+    const label = `Switch to ${NAMES[themeAfter(theme)]} theme`;
 
     if (!iconOnly) {
       themeToggle.textContent = label;
@@ -266,39 +253,73 @@ function setupTheme() {
 
     themeToggle.setAttribute("aria-label", label);
     themeToggle.setAttribute("title", label);
-    themeToggle.setAttribute("aria-pressed", String(theme === "light"));
   }
 
   function applyTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
-    document.documentElement.style.colorScheme = theme;
+    document.documentElement.style.colorScheme = theme === "light" ? "light" : "dark";
     updateThemeButton(theme);
   }
 
-  applyTheme(document.documentElement.getAttribute("data-theme") || "dark");
+  let current = document.documentElement.getAttribute("data-theme") || "dark";
+  applyTheme(current);
 
-  // Follow the visitor's device (light/dark) live, until they choose with the button.
-  const devicePrefersLight = window.matchMedia("(prefers-color-scheme: light)");
-  devicePrefersLight.addEventListener("change", function (event) {
-    let saved = null;
-    try {
-      saved = localStorage.getItem(STORAGE_KEY);
-    } catch (error) {
-      // Storage unavailable: just follow the device.
-    }
-    if (saved !== "dark" && saved !== "light") {
-      applyTheme(event.matches ? "light" : "dark");
+  // The Loki helmet is fetched quietly once the page is ready, so it never makes a click wait.
+  const helmet = new Image();
+  helmet.alt = "";
+  window.addEventListener("load", function () {
+    if (document.getElementById("hero")) { // not needed on the dashboard page
+      helmet.src = "assets/loki-helmet-front.webp";
+      helmet.decode().catch(function () { /* without the picture the theme still changes */ });
     }
   });
 
-  themeToggle.addEventListener("click", function () {
-    const activeTheme = document.documentElement.getAttribute("data-theme");
-    const newTheme = activeTheme === "dark" ? "light" : "dark";
+  /** The theme is there on the click itself; the helmet bursts past in half a second (css/code-hero.css). */
+  function flashHelmet(showTheme) {
+    const root = document.documentElement;
+    const flash = document.createElement("div");
+    flash.className = "loki-flash";
+    flash.setAttribute("aria-hidden", "true");
+    flash.append(helmet);
+    root.classList.add("theme-now"); // no slow colour fades this time
+    showTheme();
+    document.body.append(flash);
+    const done = function () { flash.remove(); root.classList.remove("theme-now"); };
+    flash.addEventListener("animationend", done);
+    window.setTimeout(done, 1000);
+  }
 
-    applyTheme(newTheme);
+  themeToggle.addEventListener("click", function () {
+    if (document.querySelector(".loki-flash")) {
+      return; // the helmet is on screen: wait the moment it takes
+    }
+
+    const newTheme = themeAfter(current);
+    current = newTheme; // remembered at once, so quick clicks never repeat a theme
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const showTheme = function () { applyTheme(newTheme); };
+
+    if (newTheme === "loki" && !still && helmet.naturalWidth) {
+      flashHelmet(showTheme);
+    } else if (document.startViewTransition && !still) {
+      const spot = themeToggle.getBoundingClientRect();
+      const x = spot.left + spot.width / 2;
+      const y = spot.top + spot.height / 2;
+      const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      const change = document.startViewTransition(showTheme);
+      change.ready.then(function () {
+        document.documentElement.animate(
+          { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${reach}px at ${x}px ${y}px)`] },
+          { duration: 450, easing: "cubic-bezier(0.4, 0, 0.2, 1)", pseudoElement: "::view-transition-new(root)" }
+        );
+      }).catch(function () { /* a faster second click skips the effect */ });
+    } else {
+      showTheme();
+    }
 
     try {
-      localStorage.setItem(STORAGE_KEY, newTheme);
+      sessionStorage.setItem(STORAGE_KEY, newTheme); // kept while this tab is open
     } catch (error) {
       // Theme still works even if browser storage is unavailable.
     }
