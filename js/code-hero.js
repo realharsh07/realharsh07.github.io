@@ -91,7 +91,7 @@ void main() { gl_Position = vec4(spot, 0.0, 1.0); }`;
   const FRAGMENT = `#version 300 es
 precision highp float;
 uniform vec2 size, mouse, lean, tile;
-uniform float scale, flow, glow;
+uniform float scale, flow, glow, melt;
 uniform vec3 plain, gold;
 uniform vec4 quiet[2];
 uniform sampler2D code;
@@ -113,6 +113,7 @@ void main() {
     vec2 away = max(max(quiet[i].xy - p, p - quiet[i].zw), 0.0);
     show *= smoothstep(6.0, 64.0, length(away));
   }
+  show *= smoothstep(0.0, max(melt * 0.8, 1.0), size.y - p.y); // melts into the smoke below (js/side-air.js)
   float cover = min(ink.r + ink.g, 1.0) * show;
   colour = vec4((plain * ink.r + gold * ink.g) * show, cover);
 }`;
@@ -131,7 +132,7 @@ void main() {
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return false;
     gl.useProgram(program);
-    ["size", "mouse", "lean", "tile", "scale", "flow", "glow", "plain", "gold", "quiet"].forEach((key) => { place[key] = gl.getUniformLocation(program, key); });
+    ["size", "mouse", "lean", "tile", "scale", "flow", "glow", "melt", "plain", "gold", "quiet"].forEach((key) => { place[key] = gl.getUniformLocation(program, key); });
 
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -194,6 +195,7 @@ void main() {
     gl.uniform2f(place.mouse, x, y);
     gl.uniform2f(place.lean, leanX, leanY);
     gl.uniform1f(place.flow, flow);
+    gl.uniform1f(place.melt, Math.min(height * 0.45, still ? height : window.scrollY)); // grows with the first scroll
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 

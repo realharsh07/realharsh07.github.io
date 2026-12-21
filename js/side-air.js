@@ -1,12 +1,14 @@
 /**
  * Slow smoke and small sparks in the empty space on both sides of the page, below
- * the first screen. The colours are the --air- values of each theme in
+ * the first screen. At the top it rises into the code walls while they fade out
+ * (js/code-hero.js), so there is no line between them. The colours are the --air- values of each theme in
  * css/variables.css. It moves by itself and does not react to the mouse.
  */
 document.addEventListener("DOMContentLoaded", function () {
   const main = document.getElementById("home");
+  const hero = document.getElementById("hero");
   const column = document.querySelector("#about .container");
-  if (!main || !column) return;
+  if (!main || !hero || !column) return;
 
   const GAP = 26;     // calm space between the smoke and the words, in pixels
   const NARROW = 70;  // sides smaller than this stay empty (phones, small windows)
@@ -19,7 +21,7 @@ void main() { gl_Position = vec4(spot, 0.0, 1.0); }`;
   const FRAGMENT = `#version 300 es
 precision highp float;
 uniform vec2 size;
-uniform float scale, time, scroll, side, strength;
+uniform float scale, time, scroll, side, strength, start, melt;
 uniform vec3 smoke, spark;
 out vec4 colour;
 
@@ -58,6 +60,7 @@ void main() {
   vec2 p = vec2(gl_FragCoord.x, size.y * scale - gl_FragCoord.y) / scale;
   float edge = min(p.x, size.x - p.x);
   float fade = smoothstep(1.0, 0.2, edge / side);       // gone before the words begin
+  float below = p.y - start;                            // distance to the end of the first screen
   p.y += scroll * 0.5;                                  // half as fast as the page, so it feels further away
 
   vec2 at = p / 330.0 + vec2(0.0, time * 0.05);
@@ -66,10 +69,13 @@ void main() {
   float fold = cloud(at * 1.7 + 4.6 * bend.yx + 2.7);
   float crease = smoothstep(0.0, 0.09, abs(fold - 0.47));  // thin dark folds, as in marble
   float cover = mix(0.12, 1.0, smoothstep(0.34, 0.74, thick)) * mix(0.30, 1.0, smoothstep(0.30, 0.66, fold)) * mix(0.55, 1.0, crease);
-  cover = clamp(cover * strength * fade, 0.0, 1.0);
   vec3 tint = min(smoke * mix(0.78, 1.10, smoothstep(0.35, 0.70, fold)), 1.0);
 
+  // Tongues of smoke reach up into the code instead of starting on a straight line.
+  fade *= smoothstep(-melt, melt * 0.05 + 1.0, below + (thick - 0.42) * melt * 1.4) * smoothstep(-melt * 1.15 - 1.0, -melt * 0.6, below);
+
   float lights = clamp(sparks(p, 74.0, 20.0, 1.9) + 0.7 * sparks(p + 400.0, 118.0, 32.0, 2.6), 0.0, 1.0) * fade;
+  cover = clamp(cover * strength * fade, 0.0, 1.0);
   colour = vec4(tint * cover, cover) * (1.0 - lights) + vec4(spark, 1.0) * lights;
 }`;
 
@@ -79,7 +85,7 @@ void main() {
   layer.setAttribute("aria-hidden", "true");
   layer.append(canvas);
 
-  let gl = null, place = {}, scale = 1, side = 0, visible = false, asked = 0, last = 0, lastScroll = -1;
+  let gl = null, place = {}, scale = 1, side = 0, heroEnd = 0, heroTall = 0, visible = false, asked = 0, last = 0, lastScroll = -1;
 
   function setUp() {
     gl = canvas.getContext("webgl2", { premultipliedAlpha: true, antialias: false, powerPreference: "low-power" });
@@ -92,7 +98,7 @@ void main() {
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return false;
     gl.useProgram(program);
-    ["size", "scale", "time", "scroll", "side", "strength", "smoke", "spark"].forEach((key) => { place[key] = gl.getUniformLocation(program, key); });
+    ["size", "scale", "time", "scroll", "side", "strength", "start", "melt", "smoke", "spark"].forEach((key) => { place[key] = gl.getUniformLocation(program, key); });
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const spot = gl.getAttribLocation(program, "spot");
@@ -115,6 +121,8 @@ void main() {
 
   function measure() {
     const width = document.documentElement.clientWidth, height = window.innerHeight;
+    const first = hero.getBoundingClientRect();
+    heroEnd = first.bottom + window.scrollY; heroTall = first.height;
     side = column.getBoundingClientRect().left - GAP;
     layer.hidden = side < NARROW;
     if (layer.hidden) return;
@@ -133,6 +141,8 @@ void main() {
     const strip = Math.ceil(side * scale);
     gl.uniform1f(place.time, still ? 20 : performance.now() / 1000 + 20);
     gl.uniform1f(place.scroll, still ? 0 : window.scrollY);
+    gl.uniform1f(place.start, heroEnd - window.scrollY);
+    gl.uniform1f(place.melt, Math.min(heroTall * 0.45, still ? heroTall : window.scrollY)); // same as in js/code-hero.js
     [0, canvas.width - strip].forEach(function (left) { // only the two sides, never the middle
       gl.scissor(left, 0, strip, canvas.height);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -155,7 +165,8 @@ void main() {
   paint();
   measure();
   window.addEventListener("resize", measure);
-  new ResizeObserver(measure).observe(column);
+  [column, hero].forEach((box) => new ResizeObserver(measure).observe(box));
+  if (still) window.addEventListener("scroll", function () { requestAnimationFrame(draw); }, { passive: true });
   new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   const seen = new Set();
   const watch = new IntersectionObserver(function (entries) { // rests while only the first screen is in view

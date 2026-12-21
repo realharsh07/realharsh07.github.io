@@ -645,7 +645,7 @@ main section[id] {
 
 .about {
   padding: 3.5rem 0;
-  background: var(--color-surface);
+  background: linear-gradient(var(--color-bg), var(--color-surface) 20rem); /* no line below the first screen */
 }
 
 /* Text on the left, the belief on the right */
