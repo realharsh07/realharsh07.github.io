@@ -1,13 +1,12 @@
 /**
  * Scrollbar on the right side: a line of code that types itself as the page is
  * scrolled. Click it to jump, or drag the block cursor. The wheel and the keyboard
- * work as always. Colours and the smallest window it appears in: css/code-scroll.css.
+ * work as always. On touch screens it only shows the place. Colours and sizes: css/code-scroll.css.
  */
 document.addEventListener("DOMContentLoaded", function () {
   const START = "while (scrolling) { ";
   const STEPS = ["learn", "build", "improve", "practice", "create", "explore", "debug", "grow", "share", "repeat"]; // as many as fit
   const END = "} // Harshith Hari";
-  const LETTER = 6.6; // smallest space for one letter, in pixels
   const EDGE = 8;     // empty space above and below the line, as in the CSS
 
   const root = document.documentElement;
@@ -23,10 +22,16 @@ document.addEventListener("DOMContentLoaded", function () {
   function write() {
     strip.style.setProperty("--code-top", (header ? header.offsetHeight : 0) + "px");
     const height = strip.clientHeight;
-    if (!height) { tall = 0; return; } // hidden: small window or touch screen
-    if (height !== tall) {
+    if (!height) { tall = 0; return; } // hidden: high-contrast mode or printing
+    const letter = parseFloat(getComputedStyle(strip).fontSize) * 0.575; // smallest space for one letter
+    // The address bar of a phone comes and goes: then the same words are only spaced a little differently.
+    const same = cells.length ? (height - EDGE * 2) / cells.length / letter : 0;
+    if (same > 0.96 && same < 1.25) {
       tall = height;
-      const room = Math.floor((height - EDGE * 2) / LETTER) - 1; // one cell is for the cursor at the end
+      space();
+    } else {
+      tall = height;
+      const room = Math.floor((height - EDGE * 2) / letter) - 1; // one cell is for the cursor at the end
       let middle = "";
       STEPS.forEach(function (word) {
         const call = word + "(); ";
@@ -43,12 +48,17 @@ document.addEventListener("DOMContentLoaded", function () {
         if (words.has(index)) cell.className = "is-word";
         return cell;
       });
-      step = (height - EDGE * 2) / cells.length;
-      strip.style.setProperty("--code-step", step + "px");
+      space();
       strip.replaceChildren(...cells);
       typed = -1;
     }
     show();
+  }
+
+  /** Shares the height between the letters. */
+  function space() {
+    step = (tall - EDGE * 2) / cells.length;
+    strip.style.setProperty("--code-step", step + "px");
   }
 
   function distance() { return Math.max(root.scrollHeight - window.innerHeight, 0); }

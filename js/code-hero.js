@@ -1,6 +1,6 @@
 /**
  * First screen: two walls of code that keep flowing out of the depth towards the
- * viewer, clear around the mouse, and the question box.
+ * viewer, clear around the mouse or finger, and the question box.
  */
 document.addEventListener("DOMContentLoaded", function () {
   const hero = document.getElementById("hero");
@@ -91,7 +91,7 @@ void main() { gl_Position = vec4(spot, 0.0, 1.0); }`;
   const FRAGMENT = `#version 300 es
 precision highp float;
 uniform vec2 size, mouse, lean, tile;
-uniform float scale, flow, glow, melt;
+uniform float scale, flow, glow, melt, finger;
 uniform vec3 plain, gold;
 uniform vec4 quiet[2];
 uniform sampler2D code;
@@ -113,13 +113,14 @@ void main() {
     vec2 away = max(max(quiet[i].xy - p, p - quiet[i].zw), 0.0);
     show *= smoothstep(6.0, 64.0, length(away));
   }
+  show = max(show, clear * finger * 0.6 * smoothstep(0.08, 0.4, near)); // a touch lights up the code behind the words too
   show *= smoothstep(0.0, max(melt * 0.8, 1.0), size.y - p.y); // melts into the smoke below (js/side-air.js)
   float cover = min(ink.r + ink.g, 1.0) * show;
   colour = vec4((plain * ink.r + gold * ink.g) * show, cover);
 }`;
 
   let gl = null, place = {}, width = 0, height = 0;
-  let target = null, x = 0, y = 0, leanX = 0, leanY = 0, flow = 0, last = 0, running = false, visible = true;
+  let target = null, x = 0, y = 0, leanX = 0, leanY = 0, finger = 0, touching = false, flow = 0, last = 0, running = false, visible = true;
 
   function setUp() {
     gl = canvas.getContext("webgl2", { premultipliedAlpha: true, antialias: false, powerPreference: "low-power" });
@@ -132,7 +133,7 @@ void main() {
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return false;
     gl.useProgram(program);
-    ["size", "mouse", "lean", "tile", "scale", "flow", "glow", "melt", "plain", "gold", "quiet"].forEach((key) => { place[key] = gl.getUniformLocation(program, key); });
+    ["size", "mouse", "lean", "tile", "scale", "flow", "glow", "melt", "finger", "plain", "gold", "quiet"].forEach((key) => { place[key] = gl.getUniformLocation(program, key); });
 
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -195,6 +196,7 @@ void main() {
     gl.uniform2f(place.mouse, x, y);
     gl.uniform2f(place.lean, leanX, leanY);
     gl.uniform1f(place.flow, flow);
+    gl.uniform1f(place.finger, finger);
     gl.uniform1f(place.melt, Math.min(height * 0.45, still ? height : window.scrollY)); // grows with the first scroll
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
@@ -203,10 +205,12 @@ void main() {
     if (!visible || gl.isContextLost()) { running = false; return; }
     const passed = Math.min(now - last, 50) / 1000, ease = 1 - Math.pow(0.00003, passed);
     last = now;
+    if (target && !touching && finger > 0 && finger < 0.02) { target = null; finger = 0; } // faded away after a touch
     x += ((target ? target.x : restX()) - x) * ease;
     y += ((target ? target.y : restY()) - y) * ease;
     leanX += ((target ? (0.5 - target.x / width) * 36 : 0) - leanX) * ease * 0.5; // the walls lean a little with the mouse
     leanY += ((target ? (0.5 - target.y / height) * 20 : 0) - leanY) * ease * 0.5;
+    finger += ((touching ? 1 : 0) - finger) * ease * 0.6;
     flow += passed * 55; // speed towards the viewer, in pixels a second
     render();
     requestAnimationFrame(frame);
@@ -233,7 +237,18 @@ void main() {
       const box = hero.getBoundingClientRect();
       target = { x: event.clientX - box.left, y: event.clientY - box.top };
     });
-    hero.addEventListener("pointerleave", function () { target = null; });
+    hero.addEventListener("pointerleave", function (event) { if (event.pointerType !== "touch") target = null; });
+
+    // On a phone the code clears around the finger, also while it scrolls.
+    const touch = function (event) {
+      const box = hero.getBoundingClientRect(), at = event.touches[0];
+      target = { x: at.clientX - box.left, y: at.clientY - box.top };
+      if (!touching && finger < 0.1) { x = target.x; y = target.y; } // starts under the finger, not from the side
+      touching = true;
+    };
+    hero.addEventListener("touchstart", touch, { passive: true });
+    hero.addEventListener("touchmove", touch, { passive: true });
+    ["touchend", "touchcancel"].forEach((name) => hero.addEventListener(name, function () { touching = false; }));
 
     // Scrolling down lifts the first screen away.
     let waiting = false;

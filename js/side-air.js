@@ -3,6 +3,7 @@
  * the first screen. At the top it rises into the code walls while they fade out
  * (js/code-hero.js), so there is no line between them. The colours are the --air- values of each theme in
  * css/variables.css. It moves by itself and does not react to the mouse.
+ * Phones have no empty sides: there it is fainter and drifts behind the whole page.
  */
 document.addEventListener("DOMContentLoaded", function () {
   const main = document.getElementById("home");
@@ -11,7 +12,8 @@ document.addEventListener("DOMContentLoaded", function () {
   if (!main || !hero || !column) return;
 
   const GAP = 26;     // calm space between the smoke and the words, in pixels
-  const NARROW = 70;  // sides smaller than this stay empty (phones, small windows)
+  const NARROW = 70;  // with sides smaller than this it goes behind the page (phones, small windows)
+  const FAINT = 0.5;  // its strength there, so the words stay easy to read
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const VERTEX = `#version 300 es
@@ -85,7 +87,7 @@ void main() {
   layer.setAttribute("aria-hidden", "true");
   layer.append(canvas);
 
-  let gl = null, place = {}, scale = 1, side = 0, heroEnd = 0, heroTall = 0, visible = false, asked = 0, last = 0, lastScroll = -1;
+  let gl = null, place = {}, scale = 1, side = 0, behind = false, heroEnd = 0, heroTall = 0, visible = false, asked = 0, last = 0, lastScroll = -1;
 
   function setUp() {
     gl = canvas.getContext("webgl2", { premultipliedAlpha: true, antialias: false, powerPreference: "low-power" });
@@ -115,7 +117,7 @@ void main() {
       const hex = css.getPropertyValue("--air-" + key).trim().slice(1);
       gl.uniform3f(place[key], ...[0, 2, 4].map((n) => parseInt(hex.slice(n, n + 2), 16) / 255));
     });
-    gl.uniform1f(place.strength, parseFloat(css.getPropertyValue("--air-strength")));
+    gl.uniform1f(place.strength, parseFloat(css.getPropertyValue("--air-strength")) * (behind ? FAINT : 1));
     draw();
   }
 
@@ -124,26 +126,27 @@ void main() {
     const first = hero.getBoundingClientRect();
     heroEnd = first.bottom + window.scrollY; heroTall = first.height;
     side = column.getBoundingClientRect().left - GAP;
-    layer.hidden = side < NARROW;
-    if (layer.hidden) return;
-    scale = Math.min(window.devicePixelRatio || 1, 1.5) * 0.75; // smoke is soft, so fewer pixels are enough
+    behind = side < NARROW;
+    if (behind) side = width * 0.75; // from both edges, thinner in the middle
+    main.classList.toggle("air-behind", behind);
+    scale = Math.min(window.devicePixelRatio || 1, 1.5) * (behind ? 0.6 : 0.75); // smoke is soft, so fewer pixels are enough
     canvas.width = Math.round(width * scale); canvas.height = Math.round(height * scale);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(place.size, width, height);
     gl.uniform1f(place.scale, scale);
     gl.uniform1f(place.side, side);
-    draw();
+    paint();
     run();
   }
 
   function draw() {
-    if (layer.hidden || gl.isContextLost()) return;
-    const strip = Math.ceil(side * scale);
+    if (gl.isContextLost()) return;
+    const strip = behind ? canvas.width : Math.ceil(side * scale);
     gl.uniform1f(place.time, still ? 20 : performance.now() / 1000 + 20);
     gl.uniform1f(place.scroll, still ? 0 : window.scrollY);
     gl.uniform1f(place.start, heroEnd - window.scrollY);
     gl.uniform1f(place.melt, Math.min(heroTall * 0.45, still ? heroTall : window.scrollY)); // same as in js/code-hero.js
-    [0, canvas.width - strip].forEach(function (left) { // only the two sides, never the middle
+    (behind ? [0] : [0, canvas.width - strip]).forEach(function (left) { // on wide screens never the middle
       gl.scissor(left, 0, strip, canvas.height);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     });
@@ -151,18 +154,17 @@ void main() {
 
   function frame(now) {
     asked = 0;
-    if (!visible || layer.hidden || gl.isContextLost()) return;
+    if (!visible || gl.isContextLost()) return;
     if (window.scrollY !== lastScroll || now - last > 30) { // about 30 pictures a second, more while scrolling
       last = now; lastScroll = window.scrollY;
       draw();
     }
     run();
   }
-  function run() { if (!asked && !still && visible && !layer.hidden) asked = requestAnimationFrame(frame); }
+  function run() { if (!asked && !still && visible) asked = requestAnimationFrame(frame); }
 
   if (!setUp()) return;
   main.append(layer);
-  paint();
   measure();
   window.addEventListener("resize", measure);
   [column, hero].forEach((box) => new ResizeObserver(measure).observe(box));
@@ -176,5 +178,5 @@ void main() {
   });
   main.querySelectorAll(":scope > section:not(.hero)").forEach((section) => watch.observe(section));
   canvas.addEventListener("webglcontextlost", (event) => event.preventDefault());
-  canvas.addEventListener("webglcontextrestored", function () { if (setUp()) { paint(); measure(); } });
+  canvas.addEventListener("webglcontextrestored", function () { if (setUp()) measure(); });
 });

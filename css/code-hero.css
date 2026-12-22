@@ -68,8 +68,22 @@ main {
   pointer-events: none;
 }
 
-.side-air[hidden] {
-  display: none;
+/* Phones and small windows: behind the page instead, so the sections let it through. The cards stay solid. */
+.air-behind {
+  isolation: isolate;
+  background: var(--color-bg);
+}
+
+.air-behind .side-air {
+  z-index: -1;
+}
+
+.air-behind > .section {
+  background: none;
+}
+
+.air-behind > .hero {
+  background: var(--hero-glow, none);
 }
 
 .side-air canvas {
