@@ -22,6 +22,7 @@ void main() { gl_Position = vec4(spot, 0.0, 1.0); }`;
 
   const FRAGMENT = `#version 300 es
 precision highp float;
+precision highp int; // phones use 16 bits without this, and then there is no smoke
 uniform vec2 size;
 uniform float scale, time, scroll, side, strength, start, melt;
 uniform vec3 smoke, spark;
