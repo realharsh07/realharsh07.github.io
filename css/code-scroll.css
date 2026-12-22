@@ -1,0 +1,86 @@
+/* Scrollbar: a line of code that types itself down the right side (js/code-scroll.js).
+   Phones, tablets and small windows keep the normal scrollbar in the theme's colours. */
+:root {
+  --code-typed: #ffffff;
+  --code-word: var(--color-focus); /* gold words and the block cursor */
+  scrollbar-color: var(--color-gold) var(--color-bg);
+}
+
+:root[data-theme="light"] {
+  --code-typed: var(--color-text);
+  --code-word: var(--color-gold);
+}
+
+:root[data-theme="loki"] {
+  --code-typed: #4fc78d;
+  --code-word: var(--color-accent);
+}
+
+.code-scroll {
+  display: none;
+}
+
+@media screen and (min-width: 1100px) and (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  /* data-theme is set by JavaScript, so without it the normal scrollbar stays */
+  :root[data-theme] {
+    scrollbar-width: none;
+  }
+
+  :root[data-theme]::-webkit-scrollbar {
+    display: none;
+  }
+
+  .code-scroll {
+    position: fixed;
+    top: var(--code-top, 0);
+    right: 0;
+    bottom: 0;
+    z-index: 900; /* below the header */
+    display: block;
+    width: 22px;
+    padding: 8px 0; /* above and below the line, as EDGE in the script */
+    background: color-mix(in srgb, var(--color-bg) 94%, transparent);
+    font: 11.5px/22px var(--font-mono);
+    writing-mode: vertical-rl;
+    white-space: pre;
+    cursor: var(--cursor-link);
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: none;
+  }
+
+  .code-scroll span {
+    display: inline-block;
+    inline-size: var(--code-step);
+    block-size: 22px;
+    text-align: center;
+    color: color-mix(in srgb, var(--color-text-muted) 55%, transparent);
+  }
+
+  .code-scroll .is-typed {
+    color: var(--code-typed);
+    font-weight: 700;
+  }
+
+  .code-scroll .is-typed.is-word {
+    color: var(--code-word);
+  }
+
+  .code-scroll .is-cursor {
+    background: linear-gradient(var(--code-word) 0 0) center / 16px 100% no-repeat;
+    color: var(--color-bg);
+    font-weight: 700;
+    animation: code-blink 1.1s steps(1) 0.6s infinite;
+  }
+
+  .code-scroll.is-held .is-cursor {
+    animation: none;
+  }
+}
+
+@keyframes code-blink {
+  50% {
+    background-size: 0 0;
+    color: var(--color-text-muted);
+  }
+}
