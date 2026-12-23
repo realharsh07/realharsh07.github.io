@@ -269,7 +269,7 @@ void main() {
   const QA = [
     ["What are you good at?", "AI prompting is one of my strengths. I'm learning Python, C and HTML alongside it."],
     ["What are you studying?", "Integrated MCA at Amal Jyothi College of Engineering, Kanjirappally."],
-    ["What have you worked on?", "I led the team for I2U, an idea for an early landslide warning system."],
+    ["What have you worked on?", "I made Money Saving Boxes, a savings tracker in rupees. I also led the team for I2U, an idea for an early landslide warning system."],
     ["What's your goal?", "To keep learning, grow as a person and build a meaningful career in IT."]
   ];
   const ask = hero.querySelector(".ask");
